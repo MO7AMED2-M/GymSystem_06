@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- BACKEND: Everything outside <main class="content"> is the same on every page-->
-    <title>@ViewData["Title"] · Route Gym</title>
+    <title>@ViewData["Title"] · Gym</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,11 +17,10 @@
 <body>
     <div class="app">
         <aside class="sidebar">
-            <!-- BACKEND: Links  instead of .html files -->
-            <a class="brand" href="index.html">
-                <span class="brand-mark">R</span>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">S</span>
                 <span class="brand-text">
-                    <span class="brand-name">ROUTE</span>
+                    <span class="brand-name">SYSTEM</span>
                     <span class="brand-sub">Gym Management</span>
                 </span>
             </a>
@@ -29,8 +28,7 @@
             <nav>
                 <div class="nav-group">
                     <div class="nav-label">Overview</div>
-                    <!-- BACKEND: Home / Index -->
-                    <a class="nav-link-r" href="index.html"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                    <a class="nav-link-r" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i> Dashboard</a>
                 </div>
                 <div class="nav-group">
                     <div class="nav-label">People</div>
@@ -39,16 +37,13 @@
                 <div class="nav-group">
                     <div class="nav-label">Gym</div>
                     <a class="nav-link-r" asp-controller="Plan" asp-action="Index" ><i class="bi bi-tags"></i> Plans</a>
-                    <!-- BACKEND: Membership / Index  -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-card-checklist"></i> Memberships</a>
-                    <!-- BACKEND: Session / Index -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-calendar-week"></i> Sessions</a>
+                    <a class="nav-link-r" asp-controller="Membership" asp-action="Index"><i class="bi bi-card-checklist"></i> Memberships</a>
+                    <a class="nav-link-r" asp-controller="Session" asp-action="Index"><i class="bi bi-calendar-week"></i> Sessions</a>
                 </div>
             </nav>
 
             <div class="sidebar-foot">
                 <span class="track-chip">.NET Track</span>
-                <span>Route Academy</span>
             </div>
         </aside>
         <div class="scrim" data-nav-toggle></div>

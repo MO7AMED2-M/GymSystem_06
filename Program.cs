@@ -1,4 +1,6 @@
+using GymSystem_01;
 using GymSystem_01.Context;
+using GymSystem_01.DataSeeding;
 using GymSystem_01.Profiles;
 using GymSystem_01.Repositories.Classes;
 using GymSystem_01.Repositories.Interfaces;
@@ -6,49 +8,59 @@ using GymSystem_01.Services.Classes;
 using GymSystem_01.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<GymDbContext>(options =>
+internal class Program
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+    private static async Task Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<IPlanRepository, PlanRepository>();
-builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
-builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+        // Add services to the container.
+        builder.Services.AddControllersWithViews();
+        builder.Services.AddDbContext<GymDbContext>(options =>
+        {
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+        });
 
-builder.Services.AddScoped<IPlanService, PlanService>();
-builder.Services.AddScoped<IMemberService, MemberService>();
-builder.Services.AddScoped<ITrainerService, TrainerService>();
-builder.Services.AddAutoMapper(o =>
-{
-    o.AddProfile(new MappingProfile());
-});
+        builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+        builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+        builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+        builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 
-var app = builder.Build();
+        builder.Services.AddScoped<IPlanService, PlanService>();
+        builder.Services.AddScoped<IMemberService, MemberService>();
+        builder.Services.AddScoped<ITrainerService, TrainerService>();
+        builder.Services.AddScoped<IMembershipService, MembershipService>();
+        builder.Services.AddAutoMapper(o =>
+        {
+            o.AddProfile(new MappingProfile());
+        });
+        builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+        var app = builder.Build();
+
+        await app.MigrateSeed();
+
+        // Configure the HTTP request pipeline.
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/Home/Error");
+            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+            app.UseHsts();
+        }
+
+        app.UseHttpsRedirection();
+        app.UseRouting();
+
+        app.UseAuthorization();
+
+        app.MapStaticAssets();
+
+        app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Home}/{action=Index}/{id?}")
+            .WithStaticAssets();
+
+
+        app.Run();
+    }
 }
-
-app.UseHttpsRedirection();
-app.UseRouting();
-
-app.UseAuthorization();
-
-app.MapStaticAssets();
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
-
-app.Run();
